@@ -79,10 +79,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({ isOpen, onClose,
             )}
           </div>
 
-          <div className="bg-white/5 border border-white/10 rounded-xl p-2.5 text-[11px] text-neutral-400 text-left">
-            <span className="font-semibold text-neutral-300 block mb-0.5">Admin Passcode:</span>
-            <code className="text-emerald-400 font-mono select-all">TGLRealEstateLtdAFRICAKENYA001</code>
-          </div>
+          {/* Passcode input section */}
 
           <button
             type="submit"

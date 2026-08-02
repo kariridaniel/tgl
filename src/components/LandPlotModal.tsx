@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { LandPlot } from '../types';
-import { X, CheckCircle2, Shield, DollarSign, Calculator, MapPin, Layers, FileCheck, PhoneCall, Compass, Check } from 'lucide-react';
+import { X, CheckCircle2, Shield, DollarSign, Calculator, MapPin, Layers, FileCheck, PhoneCall, Compass, Check, Trash2 } from 'lucide-react';
 
 interface LandPlotModalProps {
   plot: LandPlot | null;
   isOpen: boolean;
   onClose: () => void;
   onReservePlot: (plotTitle: string, acreage: number) => void;
+  onDeletePlot?: (plotId: string) => void;
+  onUpdatePlotStatus?: (plotId: string, newStatus: LandPlot['status']) => void;
+  isAdmin?: boolean;
 }
 
 export const LandPlotModal: React.FC<LandPlotModalProps> = ({
@@ -14,6 +17,9 @@ export const LandPlotModal: React.FC<LandPlotModalProps> = ({
   isOpen,
   onClose,
   onReservePlot,
+  onDeletePlot,
+  onUpdatePlotStatus,
+  isAdmin = false,
 }) => {
   const [downPaymentPercent, setDownPaymentPercent] = useState<number>(20);
   const [loanTermYears, setLoanTermYears] = useState<number>(15);
@@ -71,6 +77,42 @@ export const LandPlotModal: React.FC<LandPlotModalProps> = ({
             <span className="text-xs text-neutral-400 font-mono">{plot.pricePerAcre}</span>
           </div>
         </div>
+
+        {/* Admin Quick Action Controls */}
+        {isAdmin && (
+          <div className="mt-3 bg-rose-500/10 border border-rose-500/30 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-rose-300 uppercase tracking-wider">
+                Admin Management:
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs text-neutral-400">Status:</span>
+                <select
+                  value={plot.status}
+                  onChange={(e) => onUpdatePlotStatus?.(plot.id, e.target.value as LandPlot['status'])}
+                  className="bg-neutral-900 border border-white/20 text-xs font-bold text-white px-3 py-1 rounded-xl focus:outline-none cursor-pointer"
+                >
+                  <option value="Available">Available</option>
+                  <option value="Under Contract">Under Contract</option>
+                  <option value="Reserved">Reserved</option>
+                  <option value="Sold Out">Sold Out</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                onClose();
+                onDeletePlot?.(plot.id);
+              }}
+              className="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-md"
+            >
+              <Trash2 size={14} />
+              <span>Delete This Project</span>
+            </button>
+          </div>
+        )}
 
         {/* Navigation Tabs */}
         <div className="flex items-center gap-2 my-4 border-b border-white/10 pb-3">

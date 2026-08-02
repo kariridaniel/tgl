@@ -47,7 +47,7 @@ export type LandPlot = {
   sizeAcres: number;
   pricePerAcre: string;
   zoning: string;
-  status: 'Available' | 'Under Contract' | 'Reserved';
+  status: 'Available' | 'Under Contract' | 'Reserved' | 'Sold Out' | 'Completed';
   utilities: string[];
   terrain: string;
   roadAccess: string;

@@ -1,13 +1,15 @@
 import React, { useState, useMemo } from 'react';
 import { LandPlot, LandCategory } from '../types';
 import { InteractiveLandMap } from './InteractiveLandMap';
-import { Search, MapPin, Layers, Map, Compass, ShieldCheck, ArrowUpRight, Check, Plus } from 'lucide-react';
+import { Search, MapPin, Layers, Map, Compass, ShieldCheck, ArrowUpRight, Check, Plus, Trash2 } from 'lucide-react';
 
 interface LandSalesSectionProps {
   plots: LandPlot[];
   onSelectPlotForDetail: (plot: LandPlot) => void;
   onInquireLand: (plotTitle: string, acreage: number) => void;
   onAddNewPlotClick: () => void;
+  onDeletePlot?: (plotId: string) => void;
+  onUpdatePlotStatus?: (plotId: string, newStatus: LandPlot['status']) => void;
   isAdmin?: boolean;
 }
 
@@ -18,6 +20,8 @@ export const LandSalesSection: React.FC<LandSalesSectionProps> = ({
   onSelectPlotForDetail,
   onInquireLand,
   onAddNewPlotClick,
+  onDeletePlot,
+  onUpdatePlotStatus,
   isAdmin = false,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<LandCategory>('All');
@@ -149,13 +153,48 @@ export const LandSalesSection: React.FC<LandSalesSectionProps> = ({
                     {plot.category}
                   </div>
 
-                  {/* Status Badge */}
-                  <div className={`absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-1 rounded-full border backdrop-blur-md ${
-                    plot.status === 'Available' 
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' 
-                      : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                  }`}>
-                    {plot.status}
+                  {/* Status Badge & Admin Controls */}
+                  <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                    {isAdmin ? (
+                      <>
+                        <select
+                          value={plot.status}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => {
+                            e.stopPropagation();
+                            onUpdatePlotStatus?.(plot.id, e.target.value as LandPlot['status']);
+                          }}
+                          className="text-[11px] font-semibold px-2 py-1 rounded-full border border-white/30 bg-black/90 text-white backdrop-blur-md focus:outline-none cursor-pointer"
+                        >
+                          <option value="Available">Available</option>
+                          <option value="Under Contract">Under Contract</option>
+                          <option value="Reserved">Reserved</option>
+                          <option value="Sold Out">Sold Out</option>
+                          <option value="Completed">Completed</option>
+                        </select>
+
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeletePlot?.(plot.id);
+                          }}
+                          className="bg-rose-600/90 hover:bg-rose-600 text-white p-1.5 rounded-full backdrop-blur-md transition-all cursor-pointer shadow-md border border-rose-400/40"
+                          title="Delete Project Listing"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </>
+                    ) : (
+                      <div className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border backdrop-blur-md ${
+                        plot.status === 'Available' 
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' 
+                          : plot.status === 'Sold Out' || plot.status === 'Completed'
+                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                          : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                      }`}>
+                        {plot.status}
+                      </div>
+                    )}
                   </div>
 
                   {/* Lot Badge */}

@@ -20,7 +20,24 @@ import { PhoneCall, Plus, ShieldCheck, LogOut, Inbox, Sparkles } from 'lucide-re
 import { getStoredConsultations } from './utils/consultationStore';
 
 export default function App() {
-  const [plots, setPlots] = useState<LandPlot[]>(sampleLandPlots);
+  const [plots, setPlots] = useState<LandPlot[]>(() => {
+    try {
+      const saved = localStorage.getItem('tgl_land_plots_data');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error('Error loading stored plots', e);
+    }
+    return sampleLandPlots;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('tgl_land_plots_data', JSON.stringify(plots));
+    } catch (e) {
+      console.error('Error saving plots', e);
+    }
+  }, [plots]);
+
   const [isAdmin, setIsAdmin] = useState(false);
   const [isAdminAuthOpen, setIsAdminAuthOpen] = useState(false);
   const [isGetStartedOpen, setIsGetStartedOpen] = useState(false);
@@ -55,7 +72,7 @@ export default function App() {
 
   const handleAdminSuccess = () => {
     setIsAdmin(true);
-    showToast("🔓 Admin authenticated. 'Add Listing' controls unlocked.");
+    showToast("🔓 Admin authenticated. Listing controls unlocked.");
   };
 
   const handleLogoutAdmin = () => {
@@ -66,6 +83,28 @@ export default function App() {
   const handleAddPlot = (newPlot: LandPlot) => {
     setPlots((prev) => [newPlot, ...prev]);
     showToast(`Successfully added listing: "${newPlot.title}"`);
+  };
+
+  const handleDeletePlot = (plotId: string) => {
+    const plotToDelete = plots.find((p) => p.id === plotId);
+    if (!plotToDelete) return;
+
+    if (window.confirm(`Are you sure you want to delete "${plotToDelete.title}"? This action cannot be undone.`)) {
+      setPlots((prev) => prev.filter((p) => p.id !== plotId));
+      if (selectedLandPlot?.id === plotId) {
+        setIsLandPlotModalOpen(false);
+        setSelectedLandPlot(null);
+      }
+      showToast(`Deleted listing: "${plotToDelete.title}"`);
+    }
+  };
+
+  const handleUpdatePlotStatus = (plotId: string, newStatus: LandPlot['status']) => {
+    setPlots((prev) =>
+      prev.map((p) => (p.id === plotId ? { ...p, status: newStatus } : p))
+    );
+    const plot = plots.find((p) => p.id === plotId);
+    showToast(`Updated "${plot?.title || 'Listing'}" status to "${newStatus}"`);
   };
 
   const handleOpenTourWithProperty = (propertyTitle?: string) => {
@@ -183,6 +222,8 @@ export default function App() {
           onSelectPlotForDetail={handleInspectLandPlot}
           onInquireLand={(title, acres) => handleReserveLandPlot(title, acres)}
           onAddNewPlotClick={() => setIsAddPlotModalOpen(true)}
+          onDeletePlot={handleDeletePlot}
+          onUpdatePlotStatus={handleUpdatePlotStatus}
           isAdmin={isAdmin}
         />
 
@@ -248,6 +289,9 @@ export default function App() {
           setSelectedLandPlot(null);
         }}
         onReservePlot={handleReserveLandPlot}
+        onDeletePlot={handleDeletePlot}
+        onUpdatePlotStatus={handleUpdatePlotStatus}
+        isAdmin={isAdmin}
       />
 
       <AddPlotModal
