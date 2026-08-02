@@ -1,0 +1,6 @@
+{
+  "name": "TGL Real Estate",
+  "description": "Pixel-perfect modern dark real estate website hero section showcasing both centered and split hero variants with interactive controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
